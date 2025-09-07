@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Máquina Tragamonedas — Banco Rioja</title>
+  <meta name="description" content="Juego promocional sin apuestas de dinero real — Banco Rioja" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --br-primary:#4B0082;
+      --br-secondary:#BA55D3;
+      --br-accent:#ffd54f;
+      --br-bg-start:#f3e5f5;
+      --br-bg-end:#d3b5d7;
+      --panel:#1e1b29;
+      --panel-2:#2a2438;
+      --text:#ffffff;
+      --muted:#c7b9d3;
+      --success:#4caf50;
+      --danger:#ff5252;
+      --rioja-red: #9e0028;
+      --rioja-gold: #d4af37;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; display:flex; align-items:center; justify-content:center; flex-direction:column;
+      font-family:"Inter", system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+      background: radial-gradient(1200px 700px at 50% -10%, var(--br-secondary) 0%, transparent 60%),
+                  linear-gradient(180deg, var(--br-bg-start), var(--br-bg-end));
+      color:var(--text);
+      padding:24px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .game{
+      width:min(96vw, 860px);
+      background: linear-gradient(160deg, var(--panel), var(--panel-2));
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius:24px; padding:24px; position:relative; overflow:hidden;
+      box-shadow: 0 20px 80px rgba(75,0,130,.35), inset 0 0 0 1px rgba(255,255,255,.04);
+    }
+
+    .game::before{
+      content:""; position:absolute; inset:-2px; border-radius:26px; z-index:0;
+      padding:2px; background:conic-gradient(from 0deg, var(--br-secondary), transparent 20%, var(--br-primary), transparent 60%, var(--br-accent), transparent 90%);
+      -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      animation:spin 6s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(1turn)}}
+
+    header{position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px}
+    .brand{display:flex; align-items:center; gap:12px}
+    
+    .logo-rioja {
+      position: relative;
+      width: 180px;
+      height: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, var(--rioja-red), #c60032);
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(158, 0, 40, 0.4);
+      overflow: hidden;
+      padding: 8px;
+    }
+    
+    .logo-rioja::before {
+      content: "";
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      background: var(--rioja-gold);
+      border-radius: 50%;
+      opacity: 0.2;
+      top: -5px;
+      left: -5px;
+    }
+    
+    .logo-rioja::after {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.1;
+      bottom: -5px;
+      right: -5px;
+    }
+    
+    .logo-br-text {
+      color: white;
+      font-weight: bold;
+      font-size: 20px;
+      text-shadow: 0 2px 3px rgba(0,0,0,0.3);
+      z-index: 2;
+      line-height: 1;
+      text-align: center;
+    }
+    
+    .logo-subtext {
+      color: white;
+      font-size: 10px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+      z-index: 2;
+      line-height: 1;
+      margin-top: 4px;
+      text-align: center;
+      font-weight: 500;
+    }
+    
+    h1{margin:0; font-family:"Orbitron", monospace; font-size:clamp(18px, 3vw, 24px); letter-spacing:.5px}
+    .tag{font-size:12px; color:var(--muted)}
+
+    .statusbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+    .pill{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); padding:10px 14px; border-radius:999px; display:flex; align-items:center; gap:8px}
+    .balance strong{font-family:"Orbitron"}
+
+    .machine{z-index:1; position:relative; margin:18px 0; padding:18px; border-radius:18px; background:linear-gradient(180deg, #332a45, #241f32); border:1px solid rgba(255,255,255,.08)}
+
+    .reels-container {
+      position: relative;
+      padding: 14px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #131019, #0b0a11);
+      border: 1px solid rgba(255,255,255,.06);
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.7);
+    }
+    
+    .reels{display:grid; grid-template-columns:repeat(3, 1fr); gap:14px;}
+    
+    .reel{
+      position:relative; 
+      height:140px; 
+      border-radius:12px; 
+      overflow:hidden;
+      background: linear-gradient(45deg, #1a1526, #231d33);
+      border: 2px solid rgba(255,255,255,.1);
+      box-shadow: 
+        inset 0 6px 20px rgba(0,0,0,.7),
+        0 0 15px rgba(186, 85, 211, 0.3);
+    }
+    
+    .reel-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom, 
+        rgba(255,255,255,0.1) 0%, 
+        rgba(255,255,255,0.05) 10%,
+        transparent 30%,
+        transparent 70%,
+        rgba(0,0,0,0.1) 90%,
+        rgba(0,0,0,0.2) 100%);
+      pointer-events: none;
+      z-index: 3;
+      border-radius: 10px;
+    }
+    
+    .reel-border {
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      border: 2px solid rgba(255,255,255,0.15);
+      border-radius: 14px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .strip{
+      position:absolute; 
+      inset:0; 
+      display:flex; 
+      flex-direction:column; 
+      align-items:center; 
+      padding:0;
+      transition: transform 0s linear;
+    }
+    
+    .cell{
+      width:100%; 
+      height:100%; 
+      display:grid; 
+      place-items:center; 
+      font-size:54px; 
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.7));
+      background: linear-gradient(to bottom, rgba(255,255,255,0.05), transparent);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-top:16px}
+    .left, .right{display:flex; gap:10px; align-items:center}
+
+    button{
+      cursor:pointer; 
+      border:1px solid rgba(255,255,255,.14); 
+      color:var(--text); 
+      background:linear-gradient(160deg, var(--br-secondary), var(--br-primary));
+      padding:12px 16px; 
+      border-radius:12px; 
+      font-weight:700; 
+      letter-spacing:.4px; 
+      transition:.2s transform, .2s filter, .2s box-shadow;
+      font-family: "Inter", sans-serif;
+    }
+    button:hover{transform:translateY(-1px); box-shadow:0 8px 24px rgba(186,85,211,.45)}
+    button:active{transform:translateY(1px); box-shadow:0 2px 12px rgba(186,85,211,.35)}
+    button:disabled{opacity:.5; filter:grayscale(.4); cursor:not-allowed; box-shadow:none}
+    .ghost{background:transparent; border: 1px solid rgba(255,255,255,0.2);}
+
+    .msg{margin:14px 0 0; min-height:24px; color:var(--muted); font-style: italic;}
+    .msg.success{color:var(--success); font-weight: 600;}
+    .msg.error{color:var(--danger); font-weight: 600;}
+
+    dialog{
+      border:none; 
+      border-radius:16px; 
+      padding:0; 
+      width:min(92vw, 680px); 
+      background:linear-gradient(180deg, #2b2440, #1f1a2e); 
+      color:var(--text);
+      box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    }
+    dialog::backdrop{background:rgba(0,0,0,.75); backdrop-filter: blur(5px);}
+    .modal-head{
+      display:flex; 
+      align-items:center; 
+      justify-content:space-between; 
+      padding:16px 18px; 
+      border-bottom:1px solid rgba(255,255,255,.08);
+      background: linear-gradient(90deg, var(--br-primary), var(--br-secondary));
+      border-radius: 16px 16px 0 0;
+    }
+    .modal-body{padding:18px}
+    table{width:100%; border-collapse:collapse; overflow:hidden; border-radius:12px; margin: 15px 0;}
+    th,td{padding:12px; border-bottom:1px solid rgba(255,255,255,.08); text-align:left}
+    th{font-family:"Orbitron"; background: rgba(255,255,255,0.05);}
+
+    .confetti{position:fixed; inset:0; pointer-events:none; z-index: 9999;}
+    .piece{position:absolute; width:10px; height:14px; opacity:0; animation:fall 1.8s linear forwards}
+    @keyframes fall{0%{transform:translateY(-20vh) rotate(0); opacity:1}100%{transform:translateY(110vh) rotate(540deg); opacity:0}}
+
+    footer{margin-top:14px; font-size:12px; color:var(--muted); text-align: center;}
+    a{color:var(--br-accent)}
+    
+    /* Efecto de fuegos artificiales */
+    .fireworks {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9998;
+    }
+    
+    .win-animation {
+      animation: win-pulse 0.5s infinite alternate;
+    }
+    
+    @keyframes win-pulse {
+      from { box-shadow: 0 0 10px rgba(255, 213, 79, 0.5); }
+      to { box-shadow: 0 0 30px rgba(255, 213, 79, 0.9); }
+    }
+    
+    .history-panel {
+      margin-top: 20px;
+      padding: 12px;
+      background: rgba(0,0,0,0.2);
+      border-radius: 12px;
+      max-height: 120px;
+      overflow-y: auto;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      font-size: 13px;
+    }
+    
+    .history-item:last-child {
+      border-bottom: none;
+    }
+    
+    .jackpot-notice {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.9);
+      padding: 30px 40px;
+      border-radius: 16px;
+      text-align: center;
+      z-index: 10;
+      display: none;
+      border: 2px solid var(--rioja-gold);
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.7);
+      animation: jackpot-pulse 2s infinite;
+    }
+    
+    @keyframes jackpot-pulse {
+      0%, 100% { box-shadow: 0 0 30px rgba(212, 175, 55, 0.7); }
+      50% { box-shadow: 0 0 50px rgba(212, 175, 55, 0.9); }
+    }
+    
+    .jackpot-notice h2 {
+      color: var(--rioja-gold);
+      margin: 0 0 10px 0;
+      font-family: "Orbitron", sans-serif;
+      font-size: 28px;
+      text-shadow: 0 0 10px rgba(212, 175, 55, 0.8);
+    }
+    
+    .jackpot-notice p {
+      margin: 0;
+      font-size: 18px;
+    }
+    
+    .achievement-badge {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--br-primary);
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      cursor: pointer;
+      z-index: 100;
+      animation: badge-bounce 2s ease infinite;
+      border: 2px solid var(--br-accent);
+    }
+    
+    @keyframes badge-bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-10px); }
+      60% { transform: translateY(-5px); }
+    }
+    
+    .stats-panel {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    .stat-box {
+      background: rgba(255,255,255,0.05);
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .stat-value {
+      font-family: "Orbitron";
+      font-size: 18px;
+      margin-top: 5px;
+      color: var(--br-accent);
+    }
+    
+    /* Animación de giro mejorada */
+    .spin-btn-spinning {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .spin-btn-spinning::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: spin-shine 1.5s infinite;
+    }
+    
+    @keyframes spin-shine {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* Efecto de giro mejorado para los carretes */
+    .reel-spinning .strip {
+      transition: transform 0.2s linear;
+      animation: spinning 0.2s linear infinite;
+    }
+    
+    @keyframes spinning {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-100%); }
+    }
+    
+    /* Indicador de casi ganador */
+    .almost-win {
+      animation: almost-win-pulse 0.5s ease-in-out 3;
+    }
+    
+    @keyframes almost-win-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    /* Efecto para símbolos ganadores */
+    .winning-symbol {
+      animation: symbol-win 0.5s ease-in-out 3;
+    }
+    
+    @keyframes symbol-win {
+      0%, 100% { 
+        transform: scale(1); 
+        filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); 
+      }
+      50% { 
+        transform: scale(1.2); 
+        filter: drop-shadow(0 0 20px var(--br-accent)); 
+      }
+    }
+    
+    /* Mejoras responsive */
+    @media (max-width: 600px) {
+      .controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .left, .right {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .reels {
+        gap: 8px;
+      }
+      
+      .reel {
+        height: 100px;
+      }
+      
+      .cell {
+        font-size: 42px;
+      }
+      
+      .jackpot-notice {
+        width: 90%;
+        padding: 20px;
+      }
+      
+      .jackpot-notice h2 {
+        font-size: 22px;
+      }
+      
+      .jackpot-notice p {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game" role="region" aria-label="Máquina tragamonedas Banco Rioja">
+    <header>
+      <div class="brand" aria-label="Marca Banco Rioja">
+        <div class="logo-rioja" aria-hidden="true">
+          <div class="logo-br-text">BANCO RIOJA</div>
+          <div class="logo-subtext">CON VOS CADA DÍA</div>
+        </div>
+        <div>
+          <h1>Tragamonedas Promocional</h1>
+          <div class="tag">Juego promocional · Sin dinero real</div>
+        </div>
+      </div>
+      <div class="statusbar" aria-live="polite">
+        <div class="pill balance" id="balancePill">Créditos: <strong id="credits">—</strong></div>
+        <div class="pill">Apuesta: <strong id="betLabel">10</strong></div>
+        <button class="ghost" id="musicBtn" aria-pressed="false" title="Música">🔇 Música</button>
+      </div>
+    </header>
+
+    <section class="machine">
+      <div class="reels-container">
+        <div class="reels" aria-live="polite">
+          <div class="reel" id="reel0">
+            <div class="strip" id="strip0"></div>
+            <div class="reel-overlay"></div>
+            <div class="reel-border"></div>
+          </div>
+          <div class="reel" id="reel1">
+            <div class="strip" id="strip1"></div>
+            <div class="reel-overlay"></div>
+            <div class="reel-border"></div>
+          </div>
+          <div class="reel" id="reel2">
+            <div class="strip" id="strip2"></div>
+            <div class="reel-overlay"></div>
+            <div class="reel-border"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div id="jackpotNotice" class="jackpot-notice">
+        <h2>¡JACKPOT!</h2>
+        <p>¡Felicidades! Has ganado el premio mayor</p>
+      </div>
+
+      <div class="controls">
+        <div class="left">
+          <label class="pill" for="bet">Apuesta
+            <input id="bet" type="range" min="10" max="50" step="10" value="10" style="width:160px; margin-left:10px" aria-label="Seleccionar apuesta" />
+          </label>
+          <button class="ghost" id="addCredits">+100 Créditos</button>
+        </div>
+        <div class="right">
+          <button id="paytableBtn" class="ghost" aria-haspopup="dialog">Tabla de premios</button>
+          <button id="spinBtn">🕹️ ¡Girar!</button>
+        </div>
+      </div>
+
+      <div id="message" class="msg" role="status">¡Juega y ganá premios promocionales!</div>
+      
+      <div class="stats-panel">
+        <div class="stat-box">
+          <div>Jugadas</div>
+          <div class="stat-value" id="totalSpins">0</div>
+        </div>
+        <div class="stat-box">
+          <div>Victorias</div>
+          <div class="stat-value" id="totalWins">0</div>
+        </div>
+        <div class="stat-box">
+          <div>Mayor premio</div>
+          <div class="stat-value" id="biggestWin">0</div>
+        </div>
+        <div class="stat-box">
+          <div>Ratio de victorias</div>
+          <div class="stat-value" id="winRate">0%</div>
+        </div>
+      </div>
+      
+      <div class="history-panel">
+        <h3 style="margin-top: 0; margin-bottom: 10px;">Historial de jugadas</h3>
+        <div id="historyList"></div>
+      </div>
+    </section>
+
+    <footer>
+      Juego con fines promocionales del Banco Rioja. No implica apuestas ni premios en dinero. Aplican Términos y Condiciones. Probabilidades y RTP configurables.
+    </footer>
+  </main>
+
+  <!-- Modal Tabla de premios -->
+  <dialog id="paytableModal" aria-labelledby="ptTitle">
+    <div class="modal-head">
+      <h2 id="ptTitle" style="margin:0; font-family:Orbitron">Tabla de premios</h2>
+      <button id="closePT" class="ghost" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-top:0">Solo se pagan premios cuando los 3 símbolos son iguales. Las probabilidades se ponderan por símbolo.</p>
+      <table>
+        <thead><tr><th>Símbolo</th><th>Nombre</th><th>Paga (3 en línea)</th><th>Probabilidad</th></tr></thead>
+        <tbody id="ptBody"></tbody>
+      </table>
+      <p style="margin-bottom:0">RTP estimado (teórico): <strong id="rtp">—</strong></p>
+    </div>
+  </dialog>
+
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="fireworks" id="fireworks"></div>
+  
+  <div id="achievementBadge" class="achievement-badge" style="display: none;">🏆</div>
+
+  <audio id="snd-spin" preload="auto" src="src/spin.mp3"></audio>
+  <audio id="snd-win" preload="auto" src="src/win.mp3"></audio>
+  <audio id="snd-click" preload="auto" src="src/computer-mouse-click.mp3"></audio>
+  <audio id="snd-music" preload="auto" src="src/arcade_Music7.mp3" loop></audio>
+  <audio id="snd-jackpot" preload="auto" src="src/jackpot.mp3"></audio>
+  <audio id="snd-firework" preload="auto" src="src/sonic-boom-sound-effect-240487.mp3"></audio>
+
+  <script>
+  // Variables globales
+  const STORAGE_KEY = "br_slot_credits_v2";
+  const STATS_KEY = "br_slot_stats_v1";
+  const REPEAT_STRIP = 3;
+
+  const SYMBOLS = [
+    { key:"billete", name:"Billete", emoji:"💵", weight:18 },
+    { key:"banco",   name:"Banco",   emoji:"🏦", weight:16 },
+    { key:"tarjeta", name:"Tarjeta", emoji:"💳", weight:16 },
+    { key:"candado", name:"Seguridad", emoji:"🔒", weight:14 },
+    { key:"bolsa",   name:"Bolsa",   emoji:"💰", weight:12 },
+    { key:"estrella",name:"Estrella",emoji:"⭐",  weight:10 },
+    { key:"diamante",name:"Diamante",emoji:"💎", weight:6  }
+  ];
+
+  const PAYTABLE = {
+    billete: 50,
+    banco: 60,
+    tarjeta: 70,
+    candado: 80,
+    bolsa: 120,
+    estrella: 180,
+    diamante: 300
+  };
+
+  // Elementos del DOM
+  const creditsEl = document.getElementById('credits');
+  const betInput = document.getElementById('bet');
+  const betLabel = document.getElementById('betLabel');
+  const msgEl = document.getElementById('message');
+  const spinBtn = document.getElementById('spinBtn');
+  const addBtn = document.getElementById('addCredits');
+  const ptBtn = document.getElementById('paytableBtn');
+  const ptModal = document.getElementById('paytableModal');
+  const ptBody = document.getElementById('ptBody');
+  const rtpEl = document.getElementById('rtp');
+  const musicBtn = document.getElementById('musicBtn');
+  const jackpotNotice = document.getElementById('jackpotNotice');
+  const achievementBadge = document.getElementById('achievementBadge');
+  const totalSpinsEl = document.getElementById('totalSpins');
+  const totalWinsEl = document.getElementById('totalWins');
+  const biggestWinEl = document.getElementById('biggestWin');
+  const winRateEl = document.getElementById('winRate');
+  const historyListEl = document.getElementById('historyList');
+  const sndSpin = document.getElementById('snd-spin');
+  const sndWin = document.getElementById('snd-win');
+  const sndClick = document.getElementById('snd-click');
+  const sndMusic = document.getElementById('snd-music');
+  const sndJackpot = document.getElementById('snd-jackpot');
+  const sndFirework = document.getElementById('snd-firework');
+  const fireworksContainer = document.getElementById('fireworks');
+
+  const reels = [...Array(3)].map((_,i) => document.getElementById('reel'+i));
+  const strips = [...Array(3)].map((_,i) => document.getElementById('strip'+i));
+  let stripSymbols = [];
+  
+  // MODIFICACIÓN: Iniciar créditos en 0 y no cargar desde localStorage
+  let credits = 0;
+  
+  let spinning = false;
+  
+  // MODIFICACIÓN: Iniciar estadísticas en 0 y no cargar desde localStorage
+  let gameStats = {
+    totalSpins: 0,
+    totalWins: 0,
+    biggestWin: 0,
+    history: []
+  };
+
+  // Inicialización
+  function init(){
+    // MODIFICACIÓN: Eliminada la carga de estadísticas desde localStorage
+    
+    renderStrips();
+    updateCredits(0);
+    betLabel.textContent = betInput.value;
+    buildPaytable();
+    attachEvents();
+  }
+
+  // Manejadores de eventos
+  function attachEvents(){
+    betInput.addEventListener('input', e => { 
+      betLabel.textContent = e.target.value; 
+      announce(`Apuesta: ${e.target.value}`); 
+    });
+    
+    addBtn.addEventListener('click', () => { 
+      play(sndClick); 
+      addCredits(100); 
+    });
+    
+    spinBtn.addEventListener('click', spin);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'Enter') { 
+        e.preventDefault(); 
+        spin(); 
+      }
+      if (e.code === 'KeyM') { 
+        toggleMusic(); 
+      }
+    });
+
+    ptBtn.addEventListener('click', () => { 
+      play(sndClick); 
+      ptModal.showModal(); 
+    });
+    
+    document.getElementById('closePT').addEventListener('click', () => ptModal.close());
+    musicBtn.addEventListener('click', () => { 
+      play(sndClick); 
+      toggleMusic(); 
+    });
+    
+    achievementBadge.addEventListener('click', () => {
+      alert("¡Logros desbloqueados!\n\n• Primera victoria\n• Gran premio\n• Jugador frecuente");
+      achievementBadge.style.display = 'none';
+    });
+  }
+
+  // Control de música
+  function toggleMusic(){
+    if (sndMusic.paused) { 
+      sndMusic.play().catch(() => {}); 
+      musicBtn.textContent = '🔊 Música'; 
+      musicBtn.setAttribute('aria-pressed', 'true'); 
+    } else { 
+      sndMusic.pause(); 
+      musicBtn.textContent = '🔇 Música'; 
+      musicBtn.setAttribute('aria-pressed', 'false'); 
+    }
+  }
+
+  // Sonidos
+  function play(audio){ 
+    try { 
+      audio.currentTime = 0; 
+      audio.play().catch(e => console.log("Audio error:", e)); 
+    } catch(_) {} 
+  }
+
+  // Actualización de créditos
+  function updateCredits(delta){
+    credits = Math.max(0, credits + delta);
+    creditsEl.textContent = credits;
+    
+    // MODIFICACIÓN: Eliminado el guardado en localStorage
+    
+    // Efecto de highlight
+    const pill = document.getElementById('balancePill');
+    pill.style.outline = '2px solid rgba(255,255,255,.0)';
+    requestAnimationFrame(() => { 
+      pill.style.outline = '2px solid rgba(255,255,255,.16)'; 
+      setTimeout(() => pill.style.outline = 'none', 250); 
+    });
+  }
+
+  function addCredits(x){ 
+    updateCredits(x); 
+    msg('Créditos añadidos: +' + x, 'success'); 
+  }
+
+  // Mensajes
+  function msg(text, level){
+    msgEl.textContent = text;
+    msgEl.className = 'msg' + (level ? ' ' + level : '');
+  }
+  
+  function announce(text){ 
+    msgEl.setAttribute('aria-live', 'polite'); 
+    msg(text); 
+  }
+
+  // Renderizado de los carretes
+  function renderStrips(){
+    stripSymbols = [];
+    for(let r = 0; r < REPEAT_STRIP; r++){
+      SYMBOLS.forEach(s => stripSymbols.push(s));
+    }
+    
+    strips.forEach((strip, index) => {
+      strip.innerHTML = '';
+      // Crear suficientes símbolos para una animación fluida
+      const extendedSymbols = [...stripSymbols, ...stripSymbols, ...stripSymbols];
+      
+      extendedSymbols.forEach(s => {
+        const cell = document.createElement('div');
+        cell.className = 'cell'; 
+        cell.textContent = s.emoji; 
+        cell.title = s.name;
+        strip.appendChild(cell);
+      });
+      
+      // Posicionar aleatoriamente al inicio
+      const randomOffset = Math.floor(Math.random() * SYMBOLS.length);
+      const reelHeight = reels[index].offsetHeight || 120;
+      strip.style.transform = `translateY(-${randomOffset * reelHeight}px)`;
+    });
+  }
+
+  const totalWeight = SYMBOLS.reduce((sum, s) => sum + s.weight, 0);
+  
+  function pickSymbol(){
+    let r = Math.random() * totalWeight;
+    for(const s of SYMBOLS){ 
+      if((r -= s.weight) < 0) return s; 
+    }
+    return SYMBOLS[0];
+  }
+
+  // Animación principal de giro - MEJORADA
+  function spin(){
+    if(spinning) return;
+    const bet = Number(betInput.value);
+    if(credits < bet){ 
+      msg('Créditos insuficientes. Agrega más para jugar.', 'error'); 
+      return; 
+    }
+
+    spinning = true;
+    updateCredits(-bet);
+    msg('¡Girando...');
+    play(sndSpin);
+    spinBtn.disabled = true;
+    spinBtn.classList.add('spin-btn-spinning');
+
+    // Añadir clase de animación a los carretes
+    reels.forEach(reel => reel.classList.add('reel-spinning'));
+
+    // Actualizar estadísticas
+    gameStats.totalSpins++;
+    updateStatsDisplay();
+    // MODIFICACIÓN: Eliminado saveStats()
+
+    // Generar resultado ANTES de la animación
+    const result = [pickSymbol(), pickSymbol(), pickSymbol()];
+
+    // Obtener la altura de un carrete para calcular el desplazamiento
+    const reelHeight = reels[0].offsetHeight || 120;
+    
+    // Configuración de animación para cada carrete
+    const timings = [1200, 1500, 1800];
+
+    // Obtener posiciones finales BASADAS EN EL RESULTADO
+    const finalPositions = result.map(symbol => {
+      const symbolIndex = SYMBOLS.findIndex(s => s.key === symbol.key);
+      return symbolIndex * reelHeight;
+    });
+
+    // Animar cada carrete
+    const animations = strips.map((strip, i) => {
+      return new Promise(resolve => {
+        // Calcular posición final con vueltas completas
+        const rotations = 4 + i;
+        const targetPosition = rotations * SYMBOLS.length * reelHeight + finalPositions[i];
+        
+        // Aplicar animación suave
+        strip.style.transition = `transform ${timings[i]}ms cubic-bezier(0.2, 0.8, 0.2, 1)`;
+        strip.style.transform = `translateY(-${targetPosition}px)`;
+        
+        // Resolver cuando termine la animación
+        setTimeout(() => {
+          // Quitar animación de giro
+          reels.forEach(reel => reel.classList.remove('reel-spinning'));
+          
+          // Ajustar posición para que muestre el símbolo correcto
+          // IMPORTANTE: Esto asegura que el símbolo visualizado coincida con el resultado
+          strip.style.transition = 'none';
+          strip.style.transform = `translateY(-${finalPositions[i]}px)`;
+          
+          resolve();
+        }, timings[i]);
+      });
+    });
+
+    // Cuando todas las animaciones terminen
+    Promise.all(animations)
+      .then(() => {
+        const win = evaluate(result, bet);
+        
+        // Registrar en historial - CORREGIDO: ahora se usa el resultado real
+        const historyEntry = {
+          date: new Date().toLocaleTimeString(),
+          symbols: result.map(s => s.emoji),
+          bet: bet,
+          win: win,
+          isWin: win > 0
+        };
+        
+        gameStats.history.unshift(historyEntry);
+        if (gameStats.history.length > 10) {
+          gameStats.history.pop();
+        }
+        
+        updateHistoryDisplay();
+        
+        if(win > 0){
+          gameStats.totalWins++;
+          if (win > gameStats.biggestWin) {
+            gameStats.biggestWin = win;
+            
+            // Mostrar notificación de jackpot para ganancias grandes
+            if (win >= 200) {
+              showJackpotNotice(win);
+            }
+            
+            // Mostrar badge de logro
+            achievementBadge.style.display = 'flex';
+          }
+          
+          updateCredits(win);
+          msg(`¡Ganaste ${win} créditos!`, 'success');
+          
+          // Destacar símbolos ganadores
+          strips.forEach((strip, i) => {
+            const cells = strip.querySelectorAll('.cell');
+            // Encontrar la celda visible (la que está en la posición final)
+            const visibleCellIndex = Math.floor(finalPositions[i] / reelHeight) % SYMBOLS.length;
+            if (cells[visibleCellIndex]) {
+              cells[visibleCellIndex].classList.add('winning-symbol');
+              setTimeout(() => {
+                cells[visibleCellIndex].classList.remove('winning-symbol');
+              }, 1500);
+            }
+          });
+          
+          // Efectos de celebración
+          celebrate();
+          play(sndWin);
+          
+          // Lanzar fuegos artificiales según el tamaño de la ganancia
+          if (win >= 100) {
+            createFireworks(10);
+          } else {
+            createFireworks(5);
+          }
+          
+          // Efecto visual en los carretes ganadores
+          reels.forEach(reel => {
+            reel.classList.add('win-animation');
+            setTimeout(() => {
+              reel.classList.remove('win-animation');
+            }, 2000);
+          });
+        } else {
+          msg('Nada esta vez, ¡probá de nuevo!');
+        }
+        
+        updateStatsDisplay();
+        // MODIFICACIÓN: Eliminado saveStats()
+      })
+      .finally(() => { 
+        spinning = false; 
+        spinBtn.disabled = false;
+        spinBtn.classList.remove('spin-btn-spinning');
+      });
+  }
+
+  // Función de evaluación - Solo gana con 3 símbolos iguales
+  function evaluate(result, bet){
+    if(result[0].key === result[1].key && result[1].key === result[2].key){
+      const base = PAYTABLE[result[0].key] ?? 0;
+      return Math.round(base * (bet/10));
+    }
+    return 0;
+  }
+
+  // Celebración con confeti
+  function celebrate(){
+    const root = document.getElementById('confetti');
+    root.innerHTML = '';
+    const n = 80;
+    for(let i = 0; i < n; i++){
+      const d = document.createElement('div');
+      d.className = 'piece';
+      d.style.left = Math.random() * 100 + 'vw';
+      d.style.top = -Math.random() * 20 + 'vh';
+      d.style.background = `linear-gradient(160deg, ${randColor()}, ${randColor()})`;
+      d.style.animationDelay = (Math.random() * 0.6) + 's';
+      root.appendChild(d);
+    }
+    setTimeout(() => root.innerHTML = '', 2200);
+  }
+  
+  function randColor(){
+    const cs = ['#BA55D3','#4B0082','#ffd54f','#a3e635','#60a5fa'];
+    return cs[Math.floor(Math.random() * cs.length)];
+  }
+  
+  // Notificación de jackpot
+  function showJackpotNotice(amount) {
+    jackpotNotice.querySelector('p').textContent = `¡Felicidades! Has ganado ${amount} créditos`;
+    jackpotNotice.style.display = 'block';
+    play(sndJackpot);
+    
+    setTimeout(() => {
+      jackpotNotice.style.display = 'none';
+    }, 4000);
+  }
+
+  // Efecto de fuegos artificiales
+  function createFireworks(count) {
+    fireworksContainer.innerHTML = '';
+    
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => {
+        launchFirework();
+      }, i * 300);
+    }
+  }
+
+  function launchFirework() {
+    const firework = document.createElement('div');
+    firework.className = 'firework';
+    fireworksContainer.appendChild(firework);
+    
+    // Posición horizontal aleatoria
+    const startX = Math.random() * window.innerWidth;
+    const startY = window.innerHeight;
+    const endY = 50 + Math.random() * (window.innerHeight / 2);
+    
+    // Color aleatorio
+    const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ffffff'];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    
+    firework.style.backgroundColor = color;
+    firework.style.left = `${startX}px`;
+    firework.style.bottom = '0';
+    
+    // Animación de subida
+    firework.animate([
+      { bottom: '0', opacity: 1 },
+      { bottom: `${endY}px`, opacity: 1 }
+    ], {
+      duration: 1000,
+      easing: 'cubic-bezier(0.1, 0.3, 0.5, 1)'
+    }).onfinish = () => {
+      // Explotar cuando llegue a la altura máxima
+      firework.remove();
+      explodeFirework(startX, endY, color);
+      play(sndFirework);
+    };
+  }
+
+  function explodeFirework(x, y, color) {
+    const particleCount = 60 + Math.floor(Math.random() * 40);
+    const particles = [];
+    
+    for (let i = 0; i < particleCount; i++) {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      particle.style.backgroundColor = color;
+      particle.style.width = `${3 + Math.random() * 3}px`;
+      particle.style.height = particle.style.width;
+      particle.style.left = `${x}px`;
+      particle.style.top = `${y}px`;
+      fireworksContainer.appendChild(particle);
+      particles.push(particle);
+      
+      // Ángulo y velocidad aleatorios
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 1 + Math.random() * 3;
+      const distance = 50 + Math.random() * 100;
+      
+      // Animación de partícula
+      particle.animate([
+        { 
+          transform: 'translate(0, 0) scale(1)',
+          opacity: 1
+        },
+        { 
+          transform: `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(0.2)`,
+          opacity: 0
+        }
+      ], {
+        duration: 1000 + Math.random() * 500,
+        easing: 'cubic-bezier(0.1, 0.3, 0.3, 1)'
+      }).onfinish = () => {
+        particle.remove();
+      };
+    }
+  }
+
+  function buildPaytable(){
+    ptBody.innerHTML = '';
+    SYMBOLS.forEach(s => {
+      const tr = document.createElement('tr');
+      // Calcular probabilidad para cada símbolo
+      const probability = ((s.weight / totalWeight) ** 3 * 100).toFixed(2);
+      tr.innerHTML = `<td style="font-size:24px">${s.emoji}</td><td>${s.name}</td><td>${PAYTABLE[s.key] ?? 0} × apuesta</td><td>${probability}%</td>`;
+      ptBody.appendChild(tr);
+    });
+    rtpEl.textContent = (computeRTP() * 100).toFixed(2) + '%';
+  }
+  
+  // Cálculo de RTP actualizado para solo 3 símbolos iguales
+  function computeRTP(){
+    let expected = 0;
+    const cost = 10;
+    
+    for(const s of SYMBOLS){
+      const probability = (s.weight / totalWeight) ** 3;
+      expected += probability * (PAYTABLE[s.key] ?? 0);
+    }
+    
+    return expected / cost;
+  }
+  
+  function updateStatsDisplay() {
+    totalSpinsEl.textContent = gameStats.totalSpins;
+    totalWinsEl.textContent = gameStats.totalWins;
+    biggestWinEl.textContent = gameStats.biggestWin;
+    
+    const winRate = gameStats.totalSpins > 0 
+      ? (gameStats.totalWins / gameStats.totalSpins * 100).toFixed(1) 
+      : 0;
+    winRateEl.textContent = `${winRate}%`;
+  }
+  
+  function updateHistoryDisplay() {
+    historyListEl.innerHTML = '';
+    
+    gameStats.history.forEach(entry => {
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      item.innerHTML = `
+        <span>${entry.date} - ${entry.symbols.join(' ')}</span>
+        <span style="color: ${entry.isWin ? 'var(--success)' : 'var(--muted)'}">
+          ${entry.isWin ? '+' + entry.win : '—'}
+        </span>
+      `;
+      historyListEl.appendChild(item);
+    });
+  }
+  
+  // MODIFICACIÓN: Eliminada la función saveStats()
+
+  // Inicializar la aplicación
+  init();
+  </script>
+</body>
+</html>
